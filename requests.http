@@ -1,0 +1,95 @@
+###
+// Регистрация пользователя
+POST http://localhost:5000/api/users/register
+Content-Type: application/json
+
+{
+  "name": "Иван Иванов",
+  "email": "ivan@example.com",
+  "password": "123456"
+}
+
+###
+// Обновление профиля пользователя
+PUT http://localhost:5002/api/users/1
+Content-Type: application/json
+
+{
+  "name": "Иван Петров",
+  "email": "ivan.petrov@example.com"
+}
+
+###
+// Получение обновлённого профиля
+GET http://localhost:5000/api/users/1
+
+### 
+// Обновление профиля через API Gateway
+PUT http://localhost:5000/api/users/1
+Content-Type: application/json
+
+{
+  "name": "Иван Петров",
+  "email": "ivan.petrov@example.com"
+}
+
+
+### 5. Получение товаров через Gateway
+GET http://localhost:5000/api/products
+
+
+### 6. Получение заказов через Gateway
+GET http://localhost:5000/api/orders
+
+
+### 7. Получение корзины пользователя через Gateway
+GET http://localhost:5000/api/orders/cart/1
+
+
+### 8. Получение конкретного пользователя через Gateway
+GET http://localhost:5000/api/users/1
+
+
+
+
+### 9. Создание товара
+POST http://localhost:5000/api/products
+Content-Type: application/json
+
+{
+  "name": "Monitor",
+  "description": "Монитор 27 дюймов",
+  "price": 25000,
+  "stock": 15
+}
+
+
+### 10. Поиск товаров
+GET http://localhost:5000/api/products/search?query=Monitor
+
+
+### 11. Получение товара по ID
+GET http://localhost:5000/api/products/1
+
+
+### 12. Создание заказа
+POST http://localhost:5000/api/orders
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 2
+    }
+  ]
+}
+
+
+### 13. Получение корзины пользователя
+GET http://localhost:5000/api/orders/cart/1
+
+
+### 14. Получение заказа по ID
+GET http://localhost:5000/api/orders/1
