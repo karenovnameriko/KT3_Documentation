@@ -1,141 +1,193 @@
-# KT4 — Создание и интеграция новых микросервисов
+# Микросервисный интернет-магазин
 
-## Исходное задание
+![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)
+![License](https://img.shields.io/badge/License-Not%20specified-lightgrey)
 
-#### Задание «Создание и интеграция новых микросервисов»
+## 1. Описание проекта
 
-**Цель:**
+Микросервисный интернет-магазин — учебное приложение на ASP.NET Core и .NET 10. Проект состоит из четырёх отдельных сервисов: API Gateway, ProductsService, UsersService и OrdersService.
 
-Разработать и интегрировать новый микросервис для управления пользователями (регистрация, аутентификация, обновление профиля) в существующую микросервисную архитектуру интернет-магазина на основе .NET Core.
+Для маршрутизации запросов между сервисами используется Ocelot. Клиент отправляет запросы через единый адрес API Gateway.
 
-**Задачи:**
+## 2. Основные возможности
 
-1. Определите место, где будет интегрирован новый микросервис для управления пользователями. В качестве примера архитектуры интернет-магазина используем либо свой проект, либо проект eShopOnWeb.
-2. Сформулируйте обоснование необходимости создания микросервиса управления пользователями. Опишите, как он улучшит функциональность системы и облегчит управление данными пользователей.
-3. Определите API-эндпоинты для взаимодействия с другими микросервисами.
-4. Интегрируйте микросервис в существующую архитектуру интернет-магазина, используя API Gateway на основе Ocelot для управления запросами.
-5. Настройте взаимодействие с другими микросервисами через API Gateway.
-6. Сформируйте отчет, отражающий шаги проделанной работы.
+- Регистрация пользователей и вход в систему с проверкой пароля.
+- Получение и обновление профиля пользователя.
+- Просмотр, поиск, создание, изменение и удаление товаров.
+- Просмотр заказов и получение заказа по идентификатору.
+- Создание заказа с проверкой пользователя, товаров и их количества на складе.
+- Получение корзины пользователя и управление её содержимым через API.
 
----
+## 3. Системные требования
 
-## 1. Структура проекта
+- Операционная система: Windows, macOS или Linux.
+- .NET 10 SDK для сборки и запуска исходного кода.
+- .NET 10 Runtime для запуска опубликованной версии.
+- Оперативная память: не менее 4 ГБ.
+- Не менее 1 ГБ свободного места на диске.
+- Свободные локальные порты: 5000, 5001, 5002 и 5003.
+- HTTP-клиент для отправки запросов, например JetBrains Rider.
 
-За основу взята микросервисная архитектура интернет-магазина из KT3. В рамках KT4 доработан UsersService и настроена его работа через API Gateway.
+## 4. Установка и запуск
 
-| Проект | Назначение | Порт |
-|---|---|---:|
-| ProductsService | Работа с товарами | 5001 |
-| UsersService | Регистрация и управление профилями пользователей | 5002 |
-| OrdersService | Работа с корзиной и заказами | 5003 |
-| ApiGateway | Приём и перенаправление запросов через Ocelot | 5000 |
-
-## 2. Архитектура
-
-Клиент отправляет запросы через API Gateway. Шлюз перенаправляет их в нужный микросервис.
-
-```mermaid
-flowchart TB
-    Client["Клиент"]
-    Gateway["API Gateway<br/>Ocelot :5000"]
-    Products["ProductsService :5001"]
-    Users["UsersService :5002"]
-    Orders["OrdersService :5003"]
-
-    Client --> Gateway
-    Gateway --> Products
-    Gateway --> Users
-    Gateway --> Orders
-    Orders -->|"Запросы к товарам и пользователям"| Gateway
-```
-
-UsersService отвечает за работу с пользователями. Его логика находится отдельно от работы с товарами и заказами. Это упрощает дальнейшее развитие пользовательской части приложения.
-
-## 3. Реализация UsersService
-
-В UsersService реализованы следующие функции:
-
-- Регистрация нового пользователя.
-- Проверка, не зарегистрирован ли уже указанный email.
-- Хеширование пароля при регистрации.
-- Вход пользователя по email и паролю.
-- Получение информации о пользователе по ID.
-- Обновление имени и email пользователя.
-
-Для изменения профиля добавлен PUT-эндпоинт. Перед обновлением проверяется, существует ли пользователь и не занят ли новый email другим пользователем.
-
-## 4. API и интеграция через Ocelot
-
-Для работы с пользователями предусмотрены следующие эндпоинты:
-
-| Метод | Endpoint | Назначение |
-|---|---|---|
-| POST | `/api/users/register` | Регистрация |
-| POST | `/api/users/login` | Вход в систему |
-| GET | `/api/users/{id}` | Получение профиля |
-| PUT | `/api/users/{id}` | Обновление профиля |
-
-В файле `ocelot.json` настроены маршруты для UsersService. Запросы, поступающие на API Gateway, перенаправляются на UsersService, работающий на порту 5002.
-
-Также через шлюз доступны ProductsService и OrdersService. Благодаря этому клиент может обращаться ко всем трём микросервисам через один адрес — `http://localhost:5000`.
-
-## 5. Проверка работы
-
-Для проверки использовался HTTP Client в JetBrains Rider. Запросы находятся в файле `requests.http`.
-## 5. Проверка работы
-
-Для проверки использовался HTTP Client в JetBrains Rider. Все запросы отправлялись через API Gateway. Файл запросов — `requests.http`.
-
-| Запрос | Скриншот | Результат |
-|---|---|---|
-| 1. Регистрация пользователя | <img src="screenshots/req1.png" width="300"> | 201 Created |
-| 2. Повторная регистрация | <img src="screenshots/req2.png" width="300"> | 409 Conflict |
-| 3. Обновление профиля | <img src="screenshots/req3.png" width="300"> | 200 OK |
-| 4. Получение профиля | <img src="screenshots/req4.png" width="300"> | 200 OK |
-| 5. Получение списка товаров | <img src="screenshots/req5.png" width="300"> | 200 OK |
-| 6. Получение списка заказов | <img src="screenshots/req6.png" width="300"> | 200 OK |
-| 7. Получение корзины | <img src="screenshots/req7.png" width="300"> | 200 OK |
-| 8. Получение пользователя | <img src="screenshots/req8.png" width="300"> | 200 OK |
-| 9. Создание товара | <img src="screenshots/req9.png" width="300"> | 200 OK |
-| 10. Поиск товара | <img src="screenshots/req10.png" width="300"> | 200 OK |
-| 11. Получение товара по ID | <img src="screenshots/req11.png" width="300"> | 200 OK |
-| 12. Создание заказа | <img src="screenshots/req12.png" width="300"> | 201 Created |
-| 13. Получение корзины | <img src="screenshots/req13.png" width="300"> | 200 OK |
-| 14. Получение заказа по ID | <img src="screenshots/req14.png" width="300"> | 200 OK |
-
-После обновления профиля GET-запрос вернул изменённые данные пользователя:
-
-```json
-{
-  "id": 1,
-  "name": "Иван Петров",
-  "email": "ivan.petrov@example.com"
-}
-```
-
-## 6. Сборка и запуск
-
-Для проверки сборки использовалась команда:
+### 4.1. Получение проекта
 
 ```bash
+git clone https://github.com/karenovnameriko/KT3_Documentation.git
+cd KT3_Documentation
+```
+
+### 4.2. Сборка
+
+```bash
+dotnet restore
 dotnet build KT4_Microservices.slnx
 ```
 
-Сборка завершилась успешно: `0 Error(s)`. При этом было получено 8 предупреждений NU1903, связанных с уязвимостями используемых NuGet-пакетов.
+### 4.3. Запуск из исходного кода
 
-Для запуска микросервисов использовались команды:
+Каждый сервис необходимо запустить в отдельном окне терминала.
+
+**ProductsService:**
 
 ```bash
 dotnet run --project ProductsService --urls http://localhost:5001
+```
+
+**UsersService:**
+
+```bash
 dotnet run --project UsersService --urls http://localhost:5002
+```
+
+**OrdersService:**
+
+```bash
 dotnet run --project OrdersService --urls http://localhost:5003
+```
+
+**ApiGateway:**
+
+```bash
 dotnet run --project ApiGateway --urls http://localhost:5000
 ```
 
-Каждый проект запускался в отдельном терминале.
+После запуска всех сервисов запросы можно отправлять через API Gateway по адресу `http://localhost:5000`.
 
-## 7. Итог
+### 4.4. Публикация готовой версии
 
-В ходе работы был доработан UsersService: добавлены функции регистрации, входа в систему и обновления профиля пользователя. Настроена маршрутизация запросов через API Gateway на Ocelot.
+Для подготовки опубликованных приложений выполните команды из корневой папки проекта:
 
-Работа проверена HTTP-запросами. Все четыре проекта успешно собираются, основные запросы к микросервисам выполняются через API Gateway.
+```bash
+dotnet publish ProductsService -c Release -o publish/ProductsService
+dotnet publish UsersService -c Release -o publish/UsersService
+dotnet publish OrdersService -c Release -o publish/OrdersService
+dotnet publish ApiGateway -c Release -o publish/ApiGateway
+```
+
+Запустите опубликованные приложения в отдельных терминалах:
+
+```bash
+dotnet publish/ProductsService/ProductsService.dll --urls http://localhost:5001
+dotnet publish/UsersService/UsersService.dll --urls http://localhost:5002
+dotnet publish/OrdersService/OrdersService.dll --urls http://localhost:5003
+dotnet publish/ApiGateway/ApiGateway.dll --urls http://localhost:5000
+```
+
+Для запуска опубликованной версии необходим .NET 10 Runtime. Файл `ocelot.json` должен находиться рядом с опубликованным приложением API Gateway.
+
+## 5. Пример использования
+
+Для отправки запросов можно использовать HTTP Client в JetBrains Rider. Примеры запросов также находятся в файле `requests.http`.
+
+**Регистрация пользователя:**
+
+```http
+POST http://localhost:5000/api/users/register
+Content-Type: application/json
+
+{
+  "name": "Иван Иванов",
+  "email": "ivan@example.com",
+  "password": "123456"
+}
+```
+
+**Получение списка товаров:**
+
+```http
+GET http://localhost:5000/api/products
+```
+
+**Создание заказа:**
+
+```http
+POST http://localhost:5000/api/orders
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 2
+    }
+  ]
+}
+```
+
+При успешном создании заказа сервер возвращает ответ `201 Created`.
+
+## 6. Структура проекта
+
+```text
+KT3_Documentation/
+├── ApiGateway/
+│   ├── Program.cs
+│   └── ocelot.json
+├── ProductsService/
+│   ├── Controllers/
+│   ├── Models/
+│   └── Program.cs
+├── UsersService/
+│   ├── Controllers/
+│   ├── Models/
+│   └── Program.cs
+├── OrdersService/
+│   ├── Controllers/
+│   ├── Models/
+│   └── Program.cs
+├── docs/
+│   ├── diagrams/
+│   │   ├── class-diagram.drawio
+│   │   ├── class-diagram.png
+│   │   ├── sequence-diagram.drawio
+│   │   └── sequence-diagram.png
+│   ├── screenshots/
+│   ├── tz.pdf
+│   └── user-guide.pdf
+├── requests.http
+├── KT4_Microservices.slnx
+└── README.md
+```
+
+## 7. Документация
+
+| Документ | Описание |
+|---|---|
+| [Техническое задание](docs/tz.pdf) | Исходное техническое задание проекта |
+| [Руководство пользователя](docs/user-guide.pdf) | Инструкции по работе с приложением |
+| [Диаграмма классов](docs/diagrams/class-diagram.png) | Структура классов проекта |
+| [Диаграмма последовательности](docs/diagrams/sequence-diagram.png) | Взаимодействие компонентов |
+| [HTTP-запросы](requests.http) | Примеры запросов для проверки API |
+| [Скриншоты](docs/screenshots/) | Результаты выполнения запросов |
+
+## 8. Хранение данных
+
+Данные пользователей, товаров и заказов хранятся в оперативной памяти. После перезапуска сервисов данные могут сбрасываться к начальному состоянию.
+
+Пароли пользователей хешируются с помощью `PasswordHasher<User>`.
+
+## 9. Лицензия
+
+Проект выполнен в учебных целях. Отдельная лицензия для проекта не указана.

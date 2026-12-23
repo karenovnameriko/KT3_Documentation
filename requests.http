@@ -93,3 +93,41 @@ GET http://localhost:5000/api/orders/cart/1
 
 ### 14. Получение заказа по ID
 GET http://localhost:5000/api/orders/1
+
+
+
+### Вход пользователя
+POST http://localhost:5000/api/users/login
+Content-Type: application/json
+
+{
+  "email": "ivan@example.com",
+  "password": "123456"
+}
+
+### Обновление товара
+PUT http://localhost:5000/api/products/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "Laptop Updated",
+  "description": "Обновлённое описание ноутбука",
+  "price": 75000,
+  "stock": 10
+}
+
+### Добавление товара в корзину
+POST http://localhost:5000/api/orders/cart/1/items
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "quantity": 2
+}
+
+### Удаление товара из корзины
+DELETE http://localhost:5000/api/orders/cart/1/items/1
+
+### Удаление товара из каталога
+DELETE http://localhost:5000/api/products/1
